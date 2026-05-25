@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tool Tính Lương Hưu Dự Kiến — KOVA Thương Mại</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+
+:root {
+  --navy: #0F2D52;
+  --blue: #1B5E99;
+  --blue-lt: #E8F1FA;
+  --green: #1A5C1A;
+  --green-lt: #EAF3DE;
+  --purple: #5B1E91;
+  --purple-lt: #F0E8FB;
+  --gold: #B8860B;
+  --gold-lt: #FDF5DC;
+  --red: #C00000;
+  --gray50: #F8F9FA;
+  --gray100: #F0F2F5;
+  --gray200: #E2E6EA;
+  --gray400: #8D99A6;
+  --gray600: #495057;
+  --gray900: #1A1D21;
+  --border: #DDE2E8;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 4px rgba(0,0,0,.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: #F4F6F9;
+  color: var(--gray900);
+  min-height: 100vh;
+}
+
+.page-header {
+  background: linear-gradient(135deg, var(--navy) 0%, #1B5E99 100%);
+  padding: 1.75rem 2rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+.page-header::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 30%;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+}
+.header-inner { max-width: 820px; margin: 0 auto; position: relative; z-index: 1; }
+.header-logo { font-family: 'DM Serif Display', serif; font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,.55); text-transform: uppercase; margin-bottom: .5rem; }
+.header-title { font-size: 1.5rem; font-weight: 600; color: #fff; margin-bottom: .25rem; }
+.header-sub { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.6; }
+
+.container { max-width: 820px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 600; color: var(--navy);
+  margin-bottom: 1rem;
+  padding-bottom: .625rem;
+  border-bottom: 1px solid var(--gray100);
+}
+.step-badge {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  font-size: 11px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; }
+
+label { font-size: 11.5px; color: var(--gray400); font-weight: 500; display: block; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .4px; }
+
+input, select {
+  width: 100%; height: 38px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  font-size: 13px; font-family: inherit;
+  color: var(--gray900);
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(27,94,153,.12);
+}
+input[readonly] { background: var(--gray50); color: var(--gray400); cursor: default; }
+
+.vnd-wrap { position: relative; }
+.vnd-wrap input { padding-right: 24px; }
+.vnd-wrap::after { content: 'đ'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--gray400); pointer-events: none; }
+
+.info-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--blue-lt);
+  border: 1px solid #C5DCF0;
+  border-radius: var(--radius-sm);
+  padding: .5rem .875rem;
+  font-size: 12.5px; color: var(--blue);
+  margin-top: .625rem;
+}
+.info-pill svg { flex-shrink: 0; }
+
+.col-hdr { font-size: 10.5px; color: var(--gray400); font-weight: 500; text-transform: uppercase; letter-spacing: .3px; }
+.gd-grid { display: grid; grid-template-columns: 118px 118px minmax(190px,1fr) 36px; gap: 8px; align-items: end; }
+.pa-grid { display: grid; grid-template-columns: 118px 118px minmax(190px,1fr); gap: 8px; align-items: end; }
+
+.pa-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+  margin-bottom: 5px;
+}
+.chip-son { background: var(--blue-lt); color: var(--blue); }
+.chip-tm { background: var(--green-lt); color: var(--green); }
+
+.btn-del {
+  width: 36px; height: 36px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #F0B0B0; border-radius: var(--radius-sm);
+  background: #FFF5F5; color: var(--red); cursor: pointer;
+  font-size: 15px; transition: background .15s;
+}
+.btn-del:hover { background: #FFE8E8; }
+
+.btn-add {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px;
+  border: 1px dashed var(--border); border-radius: var(--radius-sm);
+  background: var(--gray50); color: var(--gray600);
+  font-size: 12px; font-family: inherit; cursor: pointer;
+  transition: all .15s;
+}
+.btn-add:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-lt); }
+
+.btn-calc {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 46px;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+  color: #fff; border: none; border-radius: var(--radius);
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer; letter-spacing: .3px;
+  box-shadow: 0 2px 8px rgba(27,94,153,.3);
+  transition: all .2s;
+}
+.btn-calc:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(27,94,153,.4); }
+.btn-calc:active { transform: translateY(0); }
+
+.pl-note {
+  font-size: 11.5px; color: var(--gray400); line-height: 1.6;
+  background: var(--gray50); border-radius: var(--radius-sm);
+  padding: .5rem .75rem; margin-top: .625rem;
+  border-left: 3px solid var(--gold);
+}
+
+/* Results */
+.result-section { display: none; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1rem; }
+.kpi {
+  background: var(--gray50); border-radius: var(--radius-sm);
+  padding: .75rem 1rem;
+  border: 1px solid var(--gray200);
+}
+.kpi .kl { font-size: 11px; color: var(--gray400); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px; }
+.kpi .kv { font-size: 1.2rem; font-weight: 600; color: var(--navy); }
+
+.pa-result {
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.125rem;
+  margin-bottom: .75rem;
+  border: 1px solid;
+}
+.pa-r-1 { background: var(--blue-lt); border-color: #C5DCF0; }
+.pa-r-2 { background: var(--green-lt); border-color: #B8DABA; }
+.pa-r-3a { background: #EEF4FF; border-color: #C0CFFE; }
+.pa-r-3b { background: var(--purple-lt); border-color: #D4B8F5; }
+
+.pa-r-title { font-size: 13px; font-weight: 600; margin-bottom: .625rem; }
+.pa-r-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--gray600); margin-bottom: 4px; }
+.pa-r-row .val { font-weight: 600; color: var(--gray900); font-size: 13px; }
+.pa-r-row.highlight .val { font-size: 15px; }
+
+.badge-up { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #D4EDDA; color: #155724; }
+.badge-dn { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; background: #F8D7DA; color: #721C24; }
+
+.divider { border: none; border-top: 1px solid var(--gray200); margin: .875rem 0; }
+
+.footer-note {
+  text-align: center; font-size: 11px; color: var(--gray400);
+  margin-top: 1.5rem; line-height: 1.7;
+}
+
+.btn-row { display:flex; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 14px; background:#fff; color:var(--navy); border:1px solid var(--border); border-radius:var(--radius-sm); font-size:12.5px; font-weight:600; font-family:inherit; cursor:pointer; box-shadow:var(--shadow); transition:all .15s; }
+.btn-secondary:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-lt); }
+.ocr-box { background:var(--gray50); border:1px dashed var(--border); border-radius:var(--radius-sm); padding:.875rem; }
+.ocr-status { font-size:12px; color:var(--gray600); line-height:1.6; margin-top:8px; }
+textarea { width:100%; min-height:112px; border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px; font-family:inherit; font-size:12px; resize:vertical; }
+.result-person { font-size:13px; color:var(--gray600); margin:-.35rem 0 .9rem; }
+.print-only { display:none; }
+@media print { body { background:#fff; } .page-header, .container > .card:not(.print-keep), .btn-calc, .btn-row, .footer-note, .ocr-box, #pasteCard { display:none !important; } .container { max-width:none; padding:0; } .result-section { display:block !important; } .result-section .card { box-shadow:none; border:1px solid #ddd; break-inside:avoid; } .print-only { display:block; text-align:center; margin-bottom:12px; color:#0F2D52; } }
+@media (max-width:720px){ .grid-4 { grid-template-columns:1fr 1fr; } .kpi-grid { grid-template-columns:1fr; } .gd-grid { grid-template-columns:1fr 1fr; } .gd-grid .vnd-wrap { grid-column:1 / span 2; } .pa-grid { grid-template-columns:1fr 1fr; } .pa-grid .vnd-wrap { grid-column:1 / span 2; } }
+
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-inner">
+    <div class="header-logo">KOVA Thương Mại · HR Tools</div>
+    <div class="header-title">Tool Tính Lương Hưu Dự Kiến</div>
+    <div class="header-sub">Luật BHXH 2024 &nbsp;·&nbsp; NĐ 135/2020 &nbsp;·&nbsp; NĐ 85/2026 &nbsp;·&nbsp; CV 340/BHXH-CSXH</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- BƯỚC 1 -->
+<div class="card">
+  <div class="card-title"><span class="step-badge">1</span> Thông tin cơ bản</div>
+  <div class="grid-4">
+    <div><label>Họ tên NLĐ</label><input type="text" id="ten_nld" placeholder="VD: Nguyễn Văn A" oninput="personalizeResults()"></div>
+    <div><label>Năm sinh</label><input type="number" id="ns" value="1977" min="1950" max="2005" oninput="calcHuu()"></div>
+    <div><label>Tháng sinh (1–12)</label><input type="number" id="ts" value="11" min="1" max="12" oninput="calcHuu()"></div>
+    <div><label>Giới tính</label>
+      <select id="gt" onchange="calcHuu()">
+        <option value="nam">Nam</option>
+        <option value="nu">Nữ</option>
+      </select>
+    </div>
+  </div>
+  <div class="info-pill" id="huu_info">
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    Điền thông tin để xem tuổi nghỉ hưu dự kiến
+  </div>
+</div>
+
+<!-- BƯỚC 2 -->
+<div class="card">
+  <div class="card-title">
+    <span class="step-badge">2</span> Quá trình đóng BHXH thực tế
+    <span style="font-size:11px;color:var(--gray400);font-weight:400;margin-left:4px">(đến tháng 5/2026)</span>
+  </div>
+  <div class="gd-grid" style="margin-bottom:6px">
+    <div class="col-hdr">Từ tháng/năm</div>
+    <div class="col-hdr">Đến tháng/năm</div>
+    <div class="col-hdr">Mức lương đóng BH/tháng</div>
+    <div></div>
+  </div>
+  <div id="gd_list"></div>
+  <button class="btn-add" onclick="addGD()">
+    <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Thêm giai đoạn
+  </button>
+  <p style="font-size:11.5px;color:var(--gray400);margin-top:7px">Nhập đúng theo sổ BHXH. Cột tháng/năm chấp nhận <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">11/1999</code>, <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">1999-11</code>, <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">11.1999</code> hoặc ngày Excel serial như <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">42217</code>. Lương chấp nhận <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">7.000.000</code>, <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">7,000,000</code> hoặc <code style="background:var(--gray100);padding:1px 5px;border-radius:3px">7000000</code>.</p>
+</div>
+
+
+<!-- NHẬP NHANH -->
+<div class="card" id="pasteCard">
+  <div class="card-title"><span class="step-badge">DATA</span> Nhập nhanh dữ liệu tham gia BHXH</div>
+  <div class="ocr-box">
+    <p style="font-size:12px;color:var(--gray600);line-height:1.6;margin-bottom:.625rem">Dán dữ liệu copy từ Excel/PDF text/sổ BHXH vào ô dưới đây. Công cụ sẽ tự tìm <strong>Từ tháng</strong>, <strong>Đến tháng</strong> và <strong>Mức lương/HSL</strong>, bỏ qua các cột khác như chức vụ, đơn vị công tác, nơi làm việc.</p>
+    <textarea id="ocr_text" placeholder="Dán dữ liệu tại đây. Hỗ trợ dạng copy từ Excel có tab, hoặc dạng mỗi ô một dòng như: STT / Từ tháng / Đến tháng / Chức vụ / Đơn vị / Mức lương..."></textarea>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="importOCRRows()">Đọc dữ liệu & nhập vào bảng BHXH</button>
+      <button class="btn-secondary" onclick="document.getElementById('ocr_text').value='';document.getElementById('ocr_status').textContent='Đã xóa dữ liệu dán.'">Xóa dữ liệu dán</button>
+    </div>
+    <div class="ocr-status" id="ocr_status">Chưa có dữ liệu dán.</div>
+  </div>
+</div>
+
+<!-- BƯỚC 3 -->
+<div class="card">
+  <div class="card-title"><span class="step-badge">3</span> Mức lương BHXH từ tháng 6/2026 trở đi</div>
+  <p style="font-size:12px;color:var(--gray400);margin-bottom:.875rem">Thời gian tự động tính đến tháng nghỉ hưu. Chỉ cần nhập mức lương đóng BH cho mỗi phương án.</p>
+  <div id="pa_rows"></div>
+</div>
+
+<!-- BƯỚC 4 -->
+<div class="card">
+  <div class="card-title">
+    <span class="step-badge">4</span> Quỹ Phúc An — Dragon Capital
+    <span style="font-size:11px;color:var(--gray400);font-weight:400;margin-left:4px">(tùy chọn)</span>
+  </div>
+  <div class="grid-3" style="margin-bottom:12px">
+    <div><label>DN đóng/tháng</label><div class="vnd-wrap"><input type="text" id="dn_quy" value="550.000" oninput="fmtInput(this)"></div></div>
+    <div><label>NLĐ tự nguyện/tháng</label><div class="vnd-wrap"><input type="text" id="nld_quy" value="250.000" oninput="fmtInput(this)"></div></div>
+    <div><label>Số năm rút tiền từ quỹ</label>
+      <select id="n_rut">
+        <option value="10">10 năm (tối thiểu theo luật)</option>
+        <option value="15" selected>15 năm</option>
+        <option value="20">20 năm</option>
+        <option value="25">25 năm</option>
+        <option value="30">30 năm</option>
+      </select>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div><label>Lãi suất KA — Bảo thủ (%/năm)</label><input type="text" id="lsKA" value="7,5" inputmode="decimal" oninput="fmtPctInput(this)" placeholder="VD: 7,5"></div>
+    <div><label>Lãi suất KB — Kỳ vọng (%/năm)</label><input type="text" id="lsKB" value="9,0" inputmode="decimal" oninput="fmtPctInput(this)" placeholder="VD: 9,0"></div>
+  </div>
+  <div class="pl-note">
+    <strong>Pháp lý:</strong> NĐ 85/2026 — bảo hiểm hưu trí bổ sung; thời gian rút hàng tháng <strong>tối thiểu 10 năm</strong> theo thiết kế phương án chi trả của chương trình. Mức rút tham chiếu = tổng quỹ ÷ số tháng rút. Phần còn lại tiếp tục sinh lãi trong quá trình rút. Phúc An 12T đến 12/5/2026: <strong>9,08%</strong>. Lãi suất KA/KB là ước tính dài hạn — không cam kết.
+  </div>
+</div>
+
+<!-- NÚT TÍNH -->
+<button class="btn-calc" onclick="calc()">
+  <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+  Tính toán lương hưu
+</button>
+<div class="btn-row">
+  <button class="btn-secondary" onclick="exportPDF()">Xuất kết quả PDF / In</button>
+</div>
+
+<!-- KẾT QUẢ -->
+<div class="result-section" id="result">
+  <div class="print-only"><h2>Phiếu kết quả lương hưu dự kiến</h2><div id="printPerson">NLĐ: —</div></div>
+
+  <div class="card" style="margin-top:1rem">
+    <div class="card-title">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Thông tin hưu trí
+    </div>
+    <div class="result-person" id="resultPerson">Kết quả cho NLĐ: —</div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kl">Tháng/năm nghỉ hưu</div><div class="kv" id="rNamHuu">—</div></div>
+      <div class="kpi"><div class="kl">Tổng năm đóng BH</div><div class="kv" id="rNamDong">—</div></div>
+      <div class="kpi"><div class="kl">Tỷ lệ hưởng BHXH</div><div class="kv" id="rTyLe">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      So sánh các phương án lương hưu
+    </div>
+
+    <div class="pa-result pa-r-1">
+      <div class="pa-r-title" style="color:var(--navy)">PA1 — Ở lại SX KOVA (tham chiếu)</div>
+      <div class="pa-r-row"><span>Lương BQ BHXH/tháng</span><span class="val" id="r_lbq1">—</span></div>
+      <div class="pa-r-row highlight"><span>Lương hưu BH/tháng</span><span class="val" id="r_lhuu1">—</span></div>
+    </div>
+
+    <div class="pa-result pa-r-2">
+      <div class="pa-r-title" style="color:var(--green)">PA2 — KOVA TM (chỉ BHXH bắt buộc)</div>
+      <div class="pa-r-row"><span>Lương BQ BHXH/tháng</span><span class="val" id="r_lbq2">—</span></div>
+      <div class="pa-r-row highlight"><span>Lương hưu BH/tháng</span><span class="val" id="r_lhuu2">—</span></div>
+      <div class="pa-r-row"><span>So với PA1</span><span class="val" id="r_g2">—</span></div>
+    </div>
+
+    <div class="pa-result pa-r-3a">
+      <div class="pa-r-title" style="color:#1565C0">PA3A — TM + Quỹ Phúc An (<span id="r_ka_pct">7,5%</span>/năm, rút <span id="r_rut_a">15</span> năm)</div>
+      <div class="pa-r-row"><span>Quỹ tích lũy đến hưu</span><span class="val" id="r_qA">—</span></div>
+      <div class="pa-r-row"><span>Thu nhập từ quỹ/tháng</span><span class="val" id="r_tA">—</span></div>
+      <div class="pa-r-row highlight"><span>Tổng thu nhập hưu/tháng</span><span class="val" id="r_totA" style="color:#1565C0">—</span></div>
+      <div class="pa-r-row"><span>So với PA1</span><span class="val" id="r_gA">—</span></div>
+    </div>
+
+    <div class="pa-result pa-r-3b">
+      <div class="pa-r-title" style="color:var(--purple)">PA3B — TM + Quỹ Phúc An (<span id="r_kb_pct">9,0%</span>/năm, rút <span id="r_rut_b">15</span> năm)</div>
+      <div class="pa-r-row"><span>Quỹ tích lũy đến hưu</span><span class="val" id="r_qB">—</span></div>
+      <div class="pa-r-row"><span>Thu nhập từ quỹ/tháng</span><span class="val" id="r_tB">—</span></div>
+      <div class="pa-r-row highlight"><span>Tổng thu nhập hưu/tháng</span><span class="val" id="r_totB" style="color:var(--purple)">—</span></div>
+      <div class="pa-r-row"><span>So với PA1</span><span class="val" id="r_gB">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-note">
+  Công cụ tính toán dự kiến · Kết quả mang tính tham khảo, không phải cam kết pháp lý<br>
+  Căn cứ: Luật BHXH 2024 · NĐ 135/2020 · NĐ 85/2026 · CV 340/BHXH-CSXH · Quỹ Phúc An Dragon Capital
+</div>
+
+</div><!-- /container -->
+
+<script>
+const HESO={1994:5.81,1995:4.91,1996:4.65,1997:4.50,1998:4.18,1999:4.01,2000:4.07,2001:4.09,2002:3.94,2003:3.81,2004:3.54,2005:3.27,2006:3.05,2007:2.81,2008:2.29,2009:2.14,2010:1.96,2011:1.65,2012:1.51,2013:1.42,2014:1.36,2015:1.36,2016:1.32,2017:1.28,2018:1.23,2019:1.20,2020:1.16,2021:1.14,2022:1.11,2023:1.07,2024:1.03,2025:1.00,2026:1.00,2027:1.00,2028:1.00,2029:1.00,2030:1.00,2031:1.00,2032:1.00,2033:1.00,2034:1.00,2035:1.00};
+const LTTV=[[1994,1,144000],[1999,1,180000],[2003,1,210000],[2005,10,290000],[2006,10,350000],[2008,1,620000],[2009,1,800000],[2010,1,980000],[2011,1,1350000],[2012,1,2000000],[2013,1,2350000],[2014,1,2700000],[2015,1,3100000],[2016,1,3500000],[2017,1,3750000],[2018,1,3980000],[2019,1,4180000],[2020,1,4420000],[2022,7,4680000],[2024,7,4960000]];
+function getLTTV(y,m){let v=144000;for(const[yr,mo,muc]of LTTV)if(y>yr||(y===yr&&m>=mo))v=muc;return v;}
+function getHeso(y){return HESO[y]||1.0;}
+function parseVnd(s){
+  let str=String(s||'').trim().replace(/\s+/g,'');
+  const commaCnt=(str.match(/,/g)||[]).length;
+  const dotCnt=(str.match(/\./g)||[]).length;
+  // Lương VND có thể dùng 7.000.000 hoặc 7,000,000; còn số thập phân có thể dùng 7,5.
+  if(commaCnt>1){str=str.replace(/,/g,'');}
+  else if(commaCnt===1){const p=str.split(','); if(p[1]&&p[1].length===3)str=str.replace(',',''); else str=str.replace(',','.');}
+  if(dotCnt>1){str=str.replace(/\./g,'');}
+  else if(dotCnt===1){const p=str.split('.');if(p[1]&&p[1].length===3)str=str.replace('.','');}
+  return parseFloat(str)||0;
+}
+function fmtInput(el){const n=parseVnd(el.value);if(n>0)el.dataset.raw=n;}
+function getVnd(id){return parseVnd(document.getElementById(id)?.value||'0');}
+function fmt(n){if(!n&&n!==0)return'—';return Math.round(n).toLocaleString('vi-VN')+'đ';}
+function fmtTr(n){return(n/1e6).toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+' tr';}
+
+function calcHuuExact(ns,ts,gt){
+  if(gt==='nam'){
+    const T=[[1963,1,2023,11],[1963,2,2023,12],[1963,3,2024,1],[1963,4,2024,5],[1963,5,2024,6],[1963,6,2024,7],[1963,7,2024,8],[1963,8,2024,9],[1963,9,2024,10],[1963,10,2024,11],[1963,11,2024,12],[1963,12,2025,1],[1964,1,2025,5],[1964,2,2025,6],[1964,3,2025,7],[1964,4,2025,8],[1964,5,2025,9],[1964,6,2025,10],[1964,7,2025,11],[1964,8,2025,12],[1964,9,2026,1],[1964,10,2026,5],[1964,11,2026,6],[1964,12,2026,7],[1965,1,2026,8],[1965,2,2026,9],[1965,3,2026,10],[1965,4,2026,11],[1965,5,2026,12],[1965,6,2027,1],[1965,7,2027,5],[1965,8,2027,6],[1965,9,2027,7],[1965,10,2027,8],[1965,11,2027,9],[1965,12,2027,10],[1966,1,2027,11],[1966,2,2027,12],[1966,3,2028,1]];
+    for(const[y,m,ry,rm]of T)if(ns===y&&ts===m)return{m:rm,y:ry};
+    return{m:ts,y:ns+62};
+  }else{
+    const T=[[1967,1,2023,6],[1967,2,2023,7],[1967,3,2023,8],[1967,4,2023,9],[1967,5,2023,10],[1967,6,2023,11],[1967,7,2023,12],[1967,8,2024,1],[1967,9,2024,2],[1967,10,2024,3],[1967,11,2024,4],[1967,12,2024,5],[1968,1,2024,6],[1968,2,2024,7],[1968,3,2024,8],[1968,4,2024,9],[1968,5,2024,10],[1968,6,2024,11],[1968,7,2024,12],[1968,8,2025,1],[1968,9,2025,6],[1968,10,2025,7],[1968,11,2025,8],[1968,12,2025,9],[1969,1,2025,10],[1969,2,2025,11],[1969,3,2025,12],[1969,4,2026,1],[1969,5,2026,6],[1969,6,2026,7],[1969,7,2026,8],[1969,8,2026,9],[1969,9,2026,10],[1969,10,2026,11],[1969,11,2026,12],[1969,12,2027,1],[1970,1,2027,6],[1970,2,2027,7],[1970,3,2027,8],[1970,4,2027,9],[1970,5,2027,10],[1970,6,2027,11],[1970,7,2027,12],[1970,8,2028,1],[1970,9,2028,6],[1970,10,2028,7],[1970,11,2028,8],[1970,12,2028,9],[1971,1,2028,10],[1971,2,2028,11],[1971,3,2028,12],[1971,4,2029,1],[1971,5,2029,6],[1971,6,2029,7],[1971,7,2029,8],[1971,8,2029,9],[1971,9,2029,10],[1971,10,2029,11],[1971,11,2029,12],[1971,12,2030,1],[1972,1,2030,6],[1972,2,2030,7],[1972,3,2030,8],[1972,4,2030,9],[1972,5,2030,10],[1972,6,2030,11],[1972,7,2030,12],[1972,8,2031,1],[1972,9,2031,6],[1972,10,2031,7],[1972,11,2031,8],[1972,12,2031,9],[1973,1,2031,10],[1973,2,2031,11],[1973,3,2031,12],[1973,4,2032,1],[1973,5,2032,6],[1973,6,2032,7],[1973,7,2032,8],[1973,8,2032,9],[1973,9,2032,10],[1973,10,2032,11],[1973,11,2032,12],[1973,12,2033,1],[1974,1,2033,6],[1974,2,2033,7],[1974,3,2033,8],[1974,4,2033,9],[1974,5,2033,10],[1974,6,2033,11],[1974,7,2033,12],[1974,8,2034,1],[1974,9,2034,6],[1974,10,2034,7],[1974,11,2034,8],[1974,12,2034,9],[1975,1,2034,10],[1975,2,2034,11],[1975,3,2034,12],[1975,4,2035,1]];
+    for(const[y,m,ry,rm]of T)if(ns===y&&ts===m)return{m:rm,y:ry};
+    return{m:ts,y:ns+60};
+  }
+}
+
+let gdCnt=0,huuResult=null;
+
+function fmtMY(m,y){
+  if(!m||!y)return'';
+  return String(m).padStart(2,'0')+'/'+y;
+}
+function parseMY(v){
+  const s=String(v||'').trim();
+  if(!s)return null;
+  let m=s.match(/^(0?[1-9]|1[0-2])\s*[\/\.\-\s]+\s*((?:19|20)\d{2})$/);
+  if(m)return{m:parseInt(m[1]),y:parseInt(m[2])};
+  m=s.match(/^((?:19|20)\d{2})\s*[\/\.\-\s]+\s*(0?[1-9]|1[0-2])$/);
+  if(m)return{m:parseInt(m[2]),y:parseInt(m[1])};
+  m=s.match(/^((?:19|20)\d{2})(0[1-9]|1[0-2])$/);
+  if(m)return{m:parseInt(m[2]),y:parseInt(m[1])};
+  if(/^\d{5}$/.test(s)){const n=parseInt(s,10); if(n>=30000&&n<=60000)return excelSerialToMY(n);}
+  return null;
+}
+function addGD(y1,m1,y2,m2,luong){
+  gdCnt++;
+  const id=gdCnt;
+  const lf=luong?Math.round(luong).toLocaleString('vi-VN'):'';
+  const d=document.createElement('div');
+  d.id='gd'+id;
+  d.style.cssText='margin-bottom:8px';
+  d.innerHTML=`<div class="gd-grid">
+    <div><input type="text" id="gfrom_${id}" value="${fmtMY(m1||1,y1||1999)}" placeholder="MM/YYYY" inputmode="numeric" style="font-size:12px"></div>
+    <div><input type="text" id="gto_${id}" value="${fmtMY(m2||10,y2||2025)}" placeholder="MM/YYYY" inputmode="numeric" style="font-size:12px"></div>
+    <div class="vnd-wrap"><input type="text" id="gl_${id}" value="${lf}" placeholder="VD: 5.000.000" style="font-size:12px" oninput="fmtInput(this)"></div>
+    <button class="btn-del" onclick="document.getElementById('gd${id}').remove()">✕</button>
+  </div>`;
+  document.getElementById('gd_list').appendChild(d);
+}
+function calcHuu(){
+  const ns=parseInt(document.getElementById('ns').value)||0;
+  const ts=parseInt(document.getElementById('ts').value)||1;
+  const gt=document.getElementById('gt').value;
+  if(!ns)return;
+  const r=calcHuuExact(ns,ts,gt);
+  huuResult=r;
+  const tuoi=(r.y-ns+(r.m-ts)/12).toFixed(1);
+  document.getElementById('huu_info').innerHTML=`<svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Tuổi nghỉ hưu: <strong>${tuoi} tuổi</strong> — Hưởng lương hưu từ tháng <strong>${r.m}/${r.y}</strong> &nbsp;(NĐ 135/2020)`;
+  renderPA();
+}
+
+function renderPA(){
+  if(!huuResult)return;
+  const{m:mH,y:yH}=huuResult;
+  document.getElementById('pa_rows').innerHTML=`
+    <div style="margin-bottom:5px"><span class="pa-chip chip-son">PA1 — Ở lại SX KOVA</span></div>
+    <div class="pa-grid" style="margin-bottom:12px">
+      <div><input type="text" value="06/2026" readonly style="font-size:12px"></div>
+      <div><input type="text" value="${fmtMY(mH,yH)}" readonly style="font-size:12px"></div>
+      <div class="vnd-wrap"><input type="text" id="lbh_pa1" value="17.740.000" style="font-size:12px" oninput="fmtInput(this)"></div>
+    </div>
+    <div style="margin-bottom:5px"><span class="pa-chip chip-tm">PA2 — KOVA TM</span></div>
+    <div class="pa-grid">
+      <div><input type="text" value="06/2026" readonly style="font-size:12px"></div>
+      <div><input type="text" value="${fmtMY(mH,yH)}" readonly style="font-size:12px"></div>
+      <div class="vnd-wrap"><input type="text" id="lbh_pa2" value="13.000.000" style="font-size:12px" oninput="fmtInput(this)"></div>
+    </div>`;
+}
+
+function getGDs(){
+  const rows=[];
+  document.querySelectorAll('[id^="gd"]').forEach(el=>{
+    const id=el.id.replace('gd','');
+    if(!document.getElementById('gfrom_'+id))return;
+    const f=parseMY(document.getElementById('gfrom_'+id)?.value);
+    const t=parseMY(document.getElementById('gto_'+id)?.value);
+    const l=parseVnd(document.getElementById('gl_'+id)?.value||'0');
+    if(f&&t&&l)rows.push({y1:f.y,m1:f.m,y2:t.y,m2:t.m,l});
+  });
+  return rows;
+}
+function calcBQ(gds,lbhFrom6,mH,yH){
+  const ns=parseInt(document.getElementById('ns').value)||1980;
+  let namBD=gds.length>0?Math.min(...gds.map(g=>g.y1)):ns+22;
+  let sum=0,cnt=0,cy=namBD,cm=1;
+  while(cy<yH||(cy===yH&&cm<=mH)){
+    const hs=getHeso(cy);
+    const inH=(cy<2026)||(cy===2026&&cm<=5);
+    let lbh;
+    if(inH){
+      let found=null;
+      for(const g of gds)if((cy>g.y1||(cy===g.y1&&cm>=g.m1))&&(cy<g.y2||(cy===g.y2&&cm<=g.m2))){found=g.l;break;}
+      lbh=(found||getLTTV(cy,cm))*hs;
+    }else{lbh=lbhFrom6*(HESO[cy]||1.0);}
+    sum+=lbh;cnt++;
+    cm++;if(cm>12){cm=1;cy++;}
+  }
+  return{bq:cnt>0?sum/cnt:0,nd:cnt/12};
+}
+
+function calcTL(gt,nd){
+  let tl=0;
+  if(gt==='nam'){if(nd>=20)tl=0.45+(nd-20)*0.02;else if(nd>=15)tl=0.40+(nd-15)*0.01;}
+  else{if(nd>=15)tl=0.45+(nd-15)*0.02;}
+  return Math.min(0.75,tl);
+}
+
+function calc(){
+  if(!huuResult)calcHuu();
+  if(!huuResult){alert('Vui lòng điền đầy đủ thông tin!');return;}
+  const gt=document.getElementById('gt').value;
+  const lp1=parseVnd(document.getElementById('lbh_pa1')?.value||'0');
+  const lp2=parseVnd(document.getElementById('lbh_pa2')?.value||'0');
+  if(!lp1||!lp2){alert('Vui lòng nhập mức lương BH cho PA1 và PA2!');return;}
+  const dnQ=getVnd('dn_quy'),nldQ=getVnd('nld_quy');
+  const lsKA=parsePct('lsKA');
+  const lsKB=parsePct('lsKB');
+  const nRut=parseInt(document.getElementById('n_rut').value)*12;
+  const gds=getGDs();
+  const{m:mH,y:yH}=huuResult;
+  const r1=calcBQ(gds,lp1,mH,yH);
+  const r2=calcBQ(gds,lp2,mH,yH);
+  const tl=calcTL(gt,r1.nd);
+  const lh1=r1.bq*tl,lh2=r2.bq*tl;
+  const nTL=Math.max(0,(yH-2026)*12+(mH-6));
+  const pmt=dnQ+nldQ;
+  const rA=lsKA/12,rB=lsKB/12;
+  const fvA=pmt>0&&nTL>0&&rA>0?pmt*((Math.pow(1+rA,nTL)-1)/rA)*(1+rA):pmt*nTL;
+  const fvB=pmt>0&&nTL>0&&rB>0?pmt*((Math.pow(1+rB,nTL)-1)/rB)*(1+rB):pmt*nTL;
+  const tA=rA>0&&fvA>0?fvA*rA/(1-Math.pow(1+rA,-nRut)):fvA/nRut;
+  const tB=rB>0&&fvB>0?fvB*rB/(1-Math.pow(1+rB,-nRut)):fvB/nRut;
+  const totA=lh2+tA,totB=lh2+tB;
+  const gap=(v,ref)=>{const d=v-ref;const s=d>=0?'+':'';return`<span class="${d>=0?'badge-up':'badge-dn'}">${s}${Math.round(d/1000).toLocaleString('vi-VN')}k/tháng</span>`;};
+  const nRutNam=nRut/12;
+  document.getElementById('rNamHuu').textContent=`${mH}/${yH}`;
+  document.getElementById('rNamDong').textContent=r1.nd.toFixed(1)+' năm';
+  document.getElementById('rTyLe').textContent=(tl*100).toFixed(0)+'%';
+  document.getElementById('r_lbq1').textContent=fmt(r1.bq);
+  document.getElementById('r_lhuu1').textContent=fmt(lh1);
+  document.getElementById('r_lbq2').textContent=fmt(r2.bq);
+  document.getElementById('r_lhuu2').textContent=fmt(lh2);
+  document.getElementById('r_g2').innerHTML=gap(lh2,lh1);
+  document.getElementById('r_ka_pct').textContent=fmtPctVN(lsKA);
+  document.getElementById('r_kb_pct').textContent=fmtPctVN(lsKB);
+  document.getElementById('r_rut_a').textContent=nRutNam;
+  document.getElementById('r_rut_b').textContent=nRutNam;
+  document.getElementById('r_qA').textContent=fmtTr(fvA);
+  document.getElementById('r_tA').textContent=fmt(tA);
+  document.getElementById('r_totA').textContent=fmt(totA);
+  document.getElementById('r_gA').innerHTML=gap(totA,lh1);
+  document.getElementById('r_qB').textContent=fmtTr(fvB);
+  document.getElementById('r_tB').textContent=fmt(tB);
+  document.getElementById('r_totB').textContent=fmt(totB);
+  document.getElementById('r_gB').innerHTML=gap(totB,lh1);
+  personalizeResults();
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+
+function excelSerialToMY(n){
+  const d=new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000);
+  return {m:d.getUTCMonth()+1, y:d.getUTCFullYear()};
+}
+function getEmployeeName(){
+  const v=(document.getElementById('ten_nld')?.value||'').trim();
+  return v || '—';
+}
+function personalizeResults(){
+  const name=getEmployeeName();
+  const rp=document.getElementById('resultPerson');
+  const pp=document.getElementById('printPerson');
+  if(rp)rp.textContent='Kết quả cho NLĐ: '+name;
+  if(pp)pp.textContent='NLĐ: '+name;
+}
+function fmtPctInput(el){ el.value = el.value.replace(/[^0-9,\.]/g,'').replace('.', ','); }
+function parsePct(id){ const raw=String(document.getElementById(id)?.value||'0').trim().replace(',', '.'); return (parseFloat(raw)||0)/100; }
+function fmtPctVN(v, digits=1){ return (v*100).toLocaleString('vi-VN',{minimumFractionDigits:digits, maximumFractionDigits:digits})+'%'; }
+function exportPDF(){
+  calc(); personalizeResults();
+  const name=getEmployeeName().replace(/[\\/:*?"<>|]+/g,'').replace(/\s+/g,'_');
+  const fileName='Ket_qua_luong_huu_'+(name && name!=='—'?name:'NLD')+'.pdf';
+  const element=document.getElementById('result');
+  if(window.html2pdf && element){
+    const opt={margin:10, filename:fileName, image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2,useCORS:true}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}};
+    html2pdf().set(opt).from(element).save();
+  }else{ window.print(); }
+}
+function parseMYFlexible(v){
+  const s=String(v||'').trim();
+  if(!s)return null;
+  const compact=s.replace(/\s+/g,'');
+  if(/^\d{5}$/.test(compact)){
+    const n=parseInt(compact,10);
+    if(n>=30000 && n<=60000)return excelSerialToMY(n);
+  }
+  let m=s.match(/^(0?[1-9]|1[0-2])\s*[\/\.\-\s]+\s*((?:19|20)\d{2})$/);
+  if(m)return {m:parseInt(m[1]), y:parseInt(m[2])};
+  m=s.match(/^((?:19|20)\d{2})\s*[\/\.\-\s]+\s*(0?[1-9]|1[0-2])$/);
+  if(m)return {m:parseInt(m[2]), y:parseInt(m[1])};
+  m=compact.match(/^((?:19|20)\d{2})(0[1-9]|1[0-2])$/);
+  if(m)return {m:parseInt(m[2]), y:parseInt(m[1])};
+  m=s.match(/^(0?[1-9]|[12]\d|3[01])\s*[\/\.\-]\s*(0?[1-9]|1[0-2])\s*[\/\.\-]\s*((?:19|20)\d{2})$/);
+  if(m)return {m:parseInt(m[2]), y:parseInt(m[3])};
+  m=s.match(/^((?:19|20)\d{2})\s*[\/\.\-]\s*(0?[1-9]|1[0-2])\s*[\/\.\-]\s*(0?[1-9]|[12]\d|3[01])$/);
+  if(m)return {m:parseInt(m[2]), y:parseInt(m[1])};
+  return null;
+}
+function isLikelySTT(v){ return /^\d{1,3}$/.test(String(v||'').trim()); }
+function parseSalaryFlexible(v){
+  const s=String(v||'').trim();
+  if(!s)return 0;
+  const compact=s.replace(/\s+/g,'');
+  if(/^\d{5}$/.test(compact)){
+    const n=parseInt(compact,10);
+    if(n>=30000 && n<=60000)return 0;
+  }
+  const n=parseVnd(s);
+  return n>=1000000 ? n : 0;
+}
+function parsePastedRows(text){
+  const raw=String(text||'').replace(/\r/g,'').trim();
+  if(!raw)return [];
+  const rows=[];
+  const tabLines=raw.split('\n').filter(l=>l.trim());
+  if(tabLines.some(l=>l.includes('\t'))){
+    let headerIdx=-1, fromIdx=-1, toIdx=-1, salaryIdx=-1;
+    for(let i=0;i<Math.min(tabLines.length,10);i++){
+      const cells=tabLines[i].split('\t').map(c=>c.trim().toLowerCase());
+      const f=cells.findIndex(c=>c.includes('từ tháng')||c.includes('tu thang'));
+      const t=cells.findIndex(c=>c.includes('đến tháng')||c.includes('den thang'));
+      const l=cells.findIndex(c=>c.includes('mức lương')||c.includes('muc luong')||c.includes('hsl'));
+      if(f>=0 && t>=0 && l>=0){headerIdx=i; fromIdx=f; toIdx=t; salaryIdx=l; break;}
+    }
+    const start=headerIdx>=0?headerIdx+1:0;
+    for(let i=start;i<tabLines.length;i++){
+      const cells=tabLines[i].split('\t').map(c=>c.trim());
+      let f,t,l;
+      if(headerIdx>=0){
+        f=parseMYFlexible(cells[fromIdx]); t=parseMYFlexible(cells[toIdx]); l=parseSalaryFlexible(cells[salaryIdx]);
+      }else{
+        const dates=cells.map(parseMYFlexible).filter(Boolean);
+        const sal=cells.map(parseSalaryFlexible).find(x=>x>0)||0;
+        if(dates.length>=2){f=dates[0]; t=dates[1]; l=sal;}
+      }
+      if(f&&t&&l)rows.push({y1:f.y,m1:f.m,y2:t.y,m2:t.m,l});
+    }
+    return rows;
+  }
+  const lines=raw.split('\n').map(x=>x.trim()).filter(Boolean);
+  let i=0;
+  while(i<lines.length){
+    if(!isLikelySTT(lines[i])){i++; continue;}
+    const f=parseMYFlexible(lines[i+1]);
+    const t=parseMYFlexible(lines[i+2]);
+    if(!f || !t){i++; continue;}
+    let j=i+3, salary=0;
+    while(j<lines.length && !isLikelySTT(lines[j])){
+      const sal=parseSalaryFlexible(lines[j]);
+      if(sal){salary=sal; break;}
+      j++;
+    }
+    if(salary)rows.push({y1:f.y,m1:f.m,y2:t.y,m2:t.m,l:salary});
+    i=Math.max(j, i+3);
+  }
+  if(rows.length===0){
+    const tokens=raw.split(/[\n\t]+/).map(x=>x.trim()).filter(Boolean);
+    for(let k=0;k<tokens.length-2;k++){
+      const f=parseMYFlexible(tokens[k]);
+      const t=parseMYFlexible(tokens[k+1]);
+      if(!f||!t)continue;
+      let salary=0;
+      for(let h=k+2;h<Math.min(tokens.length,k+12);h++){
+        salary=parseSalaryFlexible(tokens[h]);
+        if(salary)break;
+      }
+      if(salary)rows.push({y1:f.y,m1:f.m,y2:t.y,m2:t.m,l:salary});
+    }
+  }
+  return rows;
+}
+function importOCRRows(){
+  const text=document.getElementById('ocr_text')?.value||'';
+  const rows=parsePastedRows(text);
+  const status=document.getElementById('ocr_status');
+  if(rows.length===0){
+    alert('Chưa nhận diện được dòng hợp lệ. Chị kiểm tra dữ liệu có đủ Từ tháng, Đến tháng và Mức lương/HSL không. Hỗ trợ cả ngày Excel serial như 42217 và 42339.');
+    if(status)status.textContent='Chưa nhận diện được dòng hợp lệ.';
+    return;
+  }
+  document.getElementById('gd_list').innerHTML='';
+  gdCnt=0;
+  rows.forEach(r=>addGD(r.y1,r.m1,r.y2,r.m2,r.l));
+  if(status)status.textContent='Đã nhập '+rows.length+' dòng vào bảng BHXH. Các dòng thiếu lương hoặc không tham gia được bỏ qua.';
+}
+
+calcHuu();
+addGD(1999,11,2025,10,5000000);
+addGD(2025,11,2026,5,17740000);
+</script>
+</body>
+</html>
